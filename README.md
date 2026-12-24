@@ -18,7 +18,9 @@ To update, quit Hushbar and run the same commands. The app has an ad-hoc signatu
 ## Use
 
 - **Fn + F5** or a **left click** on the icon mutes and unmutes the microphone.
-- A **right click** or **Control-click** opens the menu: current state, state to apply when Hushbar starts, launch at login, and Quit.
+- A **right click** or **Control-click** opens the menu: current state, options and Quit.
+- **Launch at Login** starts Hushbar when you log in.
+- **Start Muted** mutes the microphone every time Hushbar starts, at login or by hand. When it is off, Hushbar starts with the microphone active. It does not change the current state.
 
 | Icon | Meaning |
 |------|---------|

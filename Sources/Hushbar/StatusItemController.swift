@@ -54,11 +54,6 @@ final class StatusItemController: NSObject {
         menu.addItem(withTitle: shortcutStatus, action: nil, keyEquivalent: "")
         menu.addItem(.separator())
 
-        // In a submenu, so that it does not look like a control for the current state.
-        let initialStateItem = NSMenuItem(title: "When Hushbar Starts", action: nil, keyEquivalent: "")
-        initialStateItem.submenu = makeInitialStateMenu()
-        menu.addItem(initialStateItem)
-
         if LoginItem.needsApproval {
             menu.addItem(makeItem("Allow Launch at Login…", #selector(allowLaunchAtLogin)))
         } else {
@@ -66,21 +61,14 @@ final class StatusItemController: NSObject {
             item.state = LoginItem.isEnabled ? .on : .off
             menu.addItem(item)
         }
+        let startMuted = makeItem("Start Muted", #selector(toggleStartMuted))
+        startMuted.state = preferences.initialState == .muted ? .on : .off
+        startMuted.toolTip = "Applies the next time Hushbar starts"
+        menu.addItem(startMuted)
         menu.addItem(.separator())
 
         menu.addItem(
             withTitle: "Quit Hushbar", action: #selector(NSApplication.terminate), keyEquivalent: "q")
-        return menu
-    }
-
-    private func makeInitialStateMenu() -> NSMenu {
-        let menu = NSMenu()
-        for initialState in InitialState.allCases {
-            let item = makeItem(initialState.title, #selector(chooseInitialState))
-            item.representedObject = initialState
-            item.state = initialState == preferences.initialState ? .on : .off
-            menu.addItem(item)
-        }
         return menu
     }
 
@@ -90,9 +78,8 @@ final class StatusItemController: NSObject {
         return item
     }
 
-    @objc private func chooseInitialState(_ item: NSMenuItem) {
-        guard let initialState = item.representedObject as? InitialState else { return }
-        preferences.initialState = initialState
+    @objc private func toggleStartMuted() {
+        preferences.initialState = preferences.initialState == .muted ? .active : .muted
     }
 
     @objc private func toggleLaunchAtLogin() {
@@ -112,15 +99,6 @@ final class StatusItemController: NSObject {
 
     @objc private func allowLaunchAtLogin() {
         LoginItem.openSystemSettings()
-    }
-}
-
-extension InitialState {
-    fileprivate var title: String {
-        switch self {
-        case .active: "Start Active"
-        case .muted: "Start Muted"
-        }
     }
 }
 
