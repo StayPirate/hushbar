@@ -88,7 +88,7 @@ brew untap staypirate/hushbar
 
 Run the automated tests with `./scripts/test.sh`. Checks that need a real keyboard and microphone are in [docs/TESTING.md](docs/TESTING.md).
 
-Every merge to `main` that changes the app publishes a new [release](https://github.com/StayPirate/hushbar/releases) and updates the Homebrew cask in `Casks`. The last number of the version increases by itself. To change the others, edit `CFBundleShortVersionString` in `Support/Info.plist`.
+Every merge to `main` that changes the app publishes a new [release](https://github.com/StayPirate/hushbar/releases) and updates the Homebrew cask in `Casks`. The last number of the version increases by itself. To change the others, edit `CFBundleShortVersionString` in `Support/Info.plist`. Releases are signed with a self-signed certificate. Its key is a secret of the `release` environment on GitHub, which only jobs on `main` can use.
 
 To follow what the app does:
 
