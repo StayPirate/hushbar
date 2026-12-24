@@ -8,10 +8,12 @@ final class StatusItemController: NSObject {
     var shortcutStatus = ""
 
     private let controller: MicrophoneController
+    private let preferences: Preferences
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
 
-    init(controller: MicrophoneController) {
+    init(controller: MicrophoneController, preferences: Preferences) {
         self.controller = controller
+        self.preferences = preferences
         super.init()
         statusItem.button?.target = self
         statusItem.button?.action = #selector(clicked)
@@ -37,17 +39,81 @@ final class StatusItemController: NSObject {
 
     private func openMenu() {
         controller.hardwareChanged()
+
+        // A permanently assigned menu would also open on left click.
+        statusItem.menu = makeMenu()
+        statusItem.button?.performClick(nil)
+        statusItem.menu = nil
+    }
+
+    // MARK: - Menu
+
+    private func makeMenu() -> NSMenu {
         let menu = NSMenu()
         menu.addItem(withTitle: controller.state.title, action: nil, keyEquivalent: "")
         menu.addItem(withTitle: shortcutStatus, action: nil, keyEquivalent: "")
         menu.addItem(.separator())
+
+        menu.addItem(.sectionHeader(title: "When Hushbar Starts"))
+        for initialState in InitialState.allCases {
+            let item = makeItem(initialState.title, #selector(chooseInitialState))
+            item.representedObject = initialState
+            item.state = initialState == preferences.initialState ? .on : .off
+            menu.addItem(item)
+        }
+        menu.addItem(.separator())
+
+        if LoginItem.needsApproval {
+            menu.addItem(makeItem("Allow Launch at Login…", #selector(allowLaunchAtLogin)))
+        } else {
+            let item = makeItem("Launch at Login", #selector(toggleLaunchAtLogin))
+            item.state = LoginItem.isEnabled ? .on : .off
+            menu.addItem(item)
+        }
+        menu.addItem(.separator())
+
         menu.addItem(
             withTitle: "Quit Hushbar", action: #selector(NSApplication.terminate), keyEquivalent: "q")
+        return menu
+    }
 
-        // A permanently assigned menu would also open on left click.
-        statusItem.menu = menu
-        statusItem.button?.performClick(nil)
-        statusItem.menu = nil
+    private func makeItem(_ title: String, _ action: Selector) -> NSMenuItem {
+        let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
+        item.target = self
+        return item
+    }
+
+    @objc private func chooseInitialState(_ item: NSMenuItem) {
+        guard let initialState = item.representedObject as? InitialState else { return }
+        preferences.initialState = initialState
+    }
+
+    @objc private func toggleLaunchAtLogin() {
+        do {
+            try LoginItem.setEnabled(!LoginItem.isEnabled)
+        } catch {
+            log.error("Cannot change launch at login: \(error)")
+            // Registering an app the user turned off fails, and is fixed in System Settings.
+            if LoginItem.needsApproval {
+                LoginItem.openSystemSettings()
+            } else {
+                NSApp.activate()
+                NSAlert(error: error).runModal()
+            }
+        }
+    }
+
+    @objc private func allowLaunchAtLogin() {
+        LoginItem.openSystemSettings()
+    }
+}
+
+extension InitialState {
+    fileprivate var title: String {
+        switch self {
+        case .active: "Microphone Active"
+        case .muted: "Microphone Muted"
+        }
     }
 }
 

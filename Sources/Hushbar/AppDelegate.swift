@@ -7,9 +7,10 @@ let log = Logger(subsystem: "io.github.staypirate.hushbar", category: "app")
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let audio = CoreAudioInputs()
-    private let preferences = Preferences(defaults: .standard)
+    private let preferences = Preferences(storage: UserDefaults.standard)
     private lazy var controller = MicrophoneController(audio: audio, preferences: preferences)
-    private lazy var statusItem = StatusItemController(controller: controller)
+    private lazy var statusItem = StatusItemController(
+        controller: controller, preferences: preferences)
     private lazy var hotKey = GlobalHotKey { [controller] in controller.toggle() }
     private var terminationSignal: (any DispatchSourceSignal)?
 

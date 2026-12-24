@@ -1,22 +1,15 @@
-import Foundation
 import Testing
 
 @testable import HushbarCore
 
 @MainActor
-final class MicrophoneControllerTests {
+struct MicrophoneControllerTests {
     let audio = FakeAudioInputs()
-    let preferences: Preferences
-    let suiteName = "HushbarTests-\(UUID().uuidString)"
+    let preferences = Preferences(storage: MemoryStorage())
 
-    init() throws {
-        preferences = Preferences(defaults: try #require(UserDefaults(suiteName: suiteName)))
+    init() {
         audio.devices["builtin"] = .init()
         audio.defaultUID = "builtin"
-    }
-
-    deinit {
-        UserDefaults.standard.removePersistentDomain(forName: suiteName)
     }
 
     func makeStartedController(_ initialState: InitialState = .active) -> MicrophoneController {
