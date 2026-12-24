@@ -1,26 +1,43 @@
 # Manual test checklist
 
-These checks need a real keyboard and microphone. Keep **System Settings > Sound > Input** open to watch the input level while you speak.
+These checks need a real keyboard and microphone. Install the app as described in the [README](../README.md), then keep **System Settings > Sound > Input** open to watch the input level while you speak.
 
-## Milestone 1: shortcut and real mute
-
-Build and start the app:
-
-```sh
-./scripts/build-app.sh
-open build/Hushbar.app
-```
+## Basics
 
 | # | Do this | Expected result |
 |---|---------|-----------------|
 | 1 | Start the app | A microphone icon appears in the menu bar. No Dock icon and no permission request. |
-| 2 | Right-click the icon, then Control-click it | Both open a menu with the microphone state, `Shortcut: Fn + F5` and Quit. |
-| 3 | Left-click the icon, then speak | The icon becomes a crossed-out microphone. The input level does not move. |
-| 4 | Left-click the icon again, then speak | The icon returns to a plain microphone. The input level moves. |
-| 5 | Press Fn + F5 with another app in front, then speak. Repeat. | Same result as checks 3 and 4. |
-| 6 | Hold Fn + F5 for three seconds | The state changes only once. |
-| 7 | Press F5 alone | Dictation starts as usual. The icon does not change. |
-| 8 | While muted, record a few seconds with Voice Memos or QuickTime Player | The recording is silent. |
-| 9 | Mute, then choose Quit from the menu and speak | The icon disappears. The input level moves again. |
+| 2 | Left-click the icon and speak, then repeat | First crossed out and no input level, then plain and the level moves. |
+| 3 | Press Fn + F5 with another app in front, twice | Same result as check 2. |
+| 4 | Hold Fn + F5 for three seconds | The state changes only once. |
+| 5 | Press F5 alone | Dictation starts. The icon does not change. |
+| 6 | While muted, record a few seconds with Voice Memos | The recording is silent. |
 
-Do not test other microphones yet: muting a newly connected one comes in milestone 2.
+## Menu
+
+| # | Do this | Expected result |
+|---|---------|-----------------|
+| 7 | Right-click the icon, then Control-click it | Both open the menu with state, shortcut, initial state, Launch at Login and Quit. |
+| 8 | Choose **Microphone Muted**, quit and start the app | It starts muted. |
+| 9 | Choose **Microphone Active**, quit and start the app | It starts active. |
+| 10 | Mute, quit and speak | The input level moves. |
+| 11 | Turn on **Launch at Login**, log out and log in | The app starts and the menu item is still on. |
+| 12 | Turn off **Launch at Login**, log out and log in | The app does not start. |
+
+## Input devices
+
+Repeat with each microphone you use. Skip what you do not have.
+
+| # | Do this | Expected result |
+|---|---------|-----------------|
+| 13 | While muted, connect headphones or another microphone and make it the input device | The icon stays crossed out and the new device has no input level. |
+| 14 | Unmute, then select the built-in microphone again | Both microphones are active. |
+| 15 | While active, change the input device | The icon stays plain and the level moves. |
+| 16 | Mute, then select an iPhone as the input device | The icon becomes a warning triangle. |
+| 17 | Select the built-in microphone again | The icon is crossed out and there is no input level. |
+
+## Recovery
+
+| # | Do this | Expected result |
+|---|---------|-----------------|
+| 18 | Mute, run `killall -9 Hushbar`, then start the app with **Microphone Active** selected | The microphone is active again. |
