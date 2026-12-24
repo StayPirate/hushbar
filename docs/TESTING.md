@@ -18,8 +18,8 @@ These checks need a real keyboard and microphone. Install the app as described i
 | # | Do this | Expected result |
 |---|---------|-----------------|
 | 7 | Right-click the icon, then Control-click it | Both open the menu with state, shortcut, initial state, Launch at Login and Quit. |
-| 8 | Choose **Microphone Muted**, quit and start the app | It starts muted. |
-| 9 | Choose **Microphone Active**, quit and start the app | It starts active. |
+| 8 | Choose **When Hushbar Starts > Start Muted**, quit and start the app | The choice does not change the current state. The app starts muted. |
+| 9 | Choose **When Hushbar Starts > Start Active**, quit and start the app | It starts active. |
 | 10 | Mute, quit and speak | The input level moves. |
 | 11 | Turn on **Launch at Login**, log out and log in | The app starts and the menu item is still on. |
 | 12 | Turn off **Launch at Login**, log out and log in | The app does not start. |
@@ -40,4 +40,4 @@ Repeat with each microphone you use. Skip what you do not have.
 
 | # | Do this | Expected result |
 |---|---------|-----------------|
-| 18 | Mute, run `killall -9 Hushbar`, then start the app with **Microphone Active** selected | The microphone is active again. |
+| 18 | Mute, run `killall -9 Hushbar`, then start the app with **Start Active** selected | The microphone is active again. |

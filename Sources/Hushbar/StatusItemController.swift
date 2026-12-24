@@ -54,14 +54,10 @@ final class StatusItemController: NSObject {
         menu.addItem(withTitle: shortcutStatus, action: nil, keyEquivalent: "")
         menu.addItem(.separator())
 
-        menu.addItem(.sectionHeader(title: "When Hushbar Starts"))
-        for initialState in InitialState.allCases {
-            let item = makeItem(initialState.title, #selector(chooseInitialState))
-            item.representedObject = initialState
-            item.state = initialState == preferences.initialState ? .on : .off
-            menu.addItem(item)
-        }
-        menu.addItem(.separator())
+        // In a submenu, so that it does not look like a control for the current state.
+        let initialStateItem = NSMenuItem(title: "When Hushbar Starts", action: nil, keyEquivalent: "")
+        initialStateItem.submenu = makeInitialStateMenu()
+        menu.addItem(initialStateItem)
 
         if LoginItem.needsApproval {
             menu.addItem(makeItem("Allow Launch at Login…", #selector(allowLaunchAtLogin)))
@@ -74,6 +70,17 @@ final class StatusItemController: NSObject {
 
         menu.addItem(
             withTitle: "Quit Hushbar", action: #selector(NSApplication.terminate), keyEquivalent: "q")
+        return menu
+    }
+
+    private func makeInitialStateMenu() -> NSMenu {
+        let menu = NSMenu()
+        for initialState in InitialState.allCases {
+            let item = makeItem(initialState.title, #selector(chooseInitialState))
+            item.representedObject = initialState
+            item.state = initialState == preferences.initialState ? .on : .off
+            menu.addItem(item)
+        }
         return menu
     }
 
@@ -111,8 +118,8 @@ final class StatusItemController: NSObject {
 extension InitialState {
     fileprivate var title: String {
         switch self {
-        case .active: "Microphone Active"
-        case .muted: "Microphone Muted"
+        case .active: "Start Active"
+        case .muted: "Start Muted"
         }
     }
 }
