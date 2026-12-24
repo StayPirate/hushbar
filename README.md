@@ -4,16 +4,44 @@ A small native macOS menu bar app to mute and unmute the microphone system-wide.
 
 ## Install
 
-Requires macOS 14 or later and the Xcode Command Line Tools (`xcode-select --install`). Full Xcode is not needed. So far it has been run only on macOS 27 with Apple Silicon.
+Requires macOS 14 or later on Apple Silicon, and [Homebrew](https://brew.sh).
 
 ```sh
-./scripts/build-app.sh
-rm -rf /Applications/Hushbar.app
-cp -R build/Hushbar.app /Applications/
-open /Applications/Hushbar.app
+brew tap staypirate/hushbar https://github.com/StayPirate/hushbar
+brew install --cask staypirate/hushbar/hushbar
 ```
 
-To update, quit Hushbar and run the same commands. The app has an ad-hoc signature, so macOS may forget **Launch at Login** after an update: check it in the menu.
+Then open Hushbar from the Applications folder. It is not notarized by Apple, so macOS blocks it the first time. To allow it, open **System Settings > Privacy & Security** and click **Open Anyway**.
+
+### Update
+
+```sh
+brew update
+brew upgrade --cask hushbar
+```
+
+The version that is running stays open, so that an update never reactivates a muted microphone. Quit Hushbar and open it again to use the new one.
+
+After an update macOS may ask you to allow Hushbar again, and may forget **Launch at Login**: check it in the menu.
+
+To update in the background, you can use [homebrew-autoupdate](https://github.com/DomT4/homebrew-autoupdate), a separate project:
+
+```sh
+brew tap domt4/autoupdate
+brew trust --command domt4/autoupdate/autoupdate
+brew autoupdate start 24h --upgrade --only=hushbar
+```
+
+### Build from source
+
+Requires the Xcode Command Line Tools (`xcode-select --install`). Full Xcode is not needed.
+
+```sh
+git clone https://github.com/StayPirate/hushbar.git
+cd hushbar
+./scripts/build-app.sh
+open build/Hushbar.app
+```
 
 ## Use
 
@@ -46,12 +74,11 @@ While Hushbar is running, other apps do not receive F5. To change the shortcut, 
 
 ## Uninstall
 
-1. Turn off **Launch at Login** in the menu, then choose **Quit Hushbar**.
-2. Remove the app and its settings:
+Turn off **Launch at Login** in the menu, then remove the app and its settings:
 
 ```sh
-rm -rf /Applications/Hushbar.app
-defaults delete io.github.staypirate.hushbar
+brew uninstall --cask --zap hushbar
+brew untap staypirate/hushbar
 ```
 
 ## Development
@@ -60,6 +87,8 @@ defaults delete io.github.staypirate.hushbar
 - `Sources/Hushbar`: Core Audio, shortcut, login item and menu bar.
 
 Run the automated tests with `./scripts/test.sh`. Checks that need a real keyboard and microphone are in [docs/TESTING.md](docs/TESTING.md).
+
+Every merge to `main` that changes the app publishes a new [release](https://github.com/StayPirate/hushbar/releases) and updates the Homebrew cask in `Casks`. The last number of the version increases by itself. To change the others, edit `CFBundleShortVersionString` in `Support/Info.plist`.
 
 To follow what the app does:
 

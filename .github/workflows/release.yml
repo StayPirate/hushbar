@@ -1,0 +1,57 @@
+name: Release
+
+# Every merge to main that changes the app publishes a new version.
+on:
+  push:
+    branches: [main]
+    paths:
+      - Package.swift
+      - Sources/**
+      - Support/**
+      - scripts/build-app.sh
+  # To publish by hand. Also use this if a release fails halfway, instead of running it again.
+  workflow_dispatch:
+
+concurrency: release
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Test
+        run: ./scripts/test.sh
+
+      # Major and minor come from Info.plist, the last number from the run.
+      - name: Build the app
+        run: |
+          base="$(plutil -extract CFBundleShortVersionString raw Support/Info.plist | cut -d. -f1,2)"
+          version="$base.$GITHUB_RUN_NUMBER"
+          VERSION="$version" ./scripts/build-app.sh
+          ditto -c -k --keepParent build/Hushbar.app "build/Hushbar-$version.zip"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VERSION" "build/Hushbar-$VERSION.zip" \
+            --target "$GITHUB_SHA" --generate-notes
+
+      # Homebrew reads the cask from main. This push does not start another release.
+      - name: Update the Homebrew cask
+        run: |
+          sha="$(shasum -a 256 "build/Hushbar-$VERSION.zip" | cut -d ' ' -f 1)"
+          sed -i '' -E \
+            -e "s/^  version \".*\"/  version \"$VERSION\"/" \
+            -e "s/^  sha256 \".*\"/  sha256 \"$sha\"/" Casks/hushbar.rb
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update the Homebrew cask to $VERSION" Casks/hushbar.rb
+          git pull --rebase origin main
+          git push origin HEAD:main
