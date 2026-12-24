@@ -6,20 +6,21 @@ let log = Logger(subsystem: "io.github.staypirate.hushbar", category: "app")
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    private let device = DefaultInputDevice()
-    private lazy var controller = MicrophoneController(microphone: device)
+    private let audio = CoreAudioInputs()
+    private let preferences = Preferences(defaults: .standard)
+    private lazy var controller = MicrophoneController(audio: audio, preferences: preferences)
     private lazy var statusItem = StatusItemController(controller: controller)
-    private lazy var hotKey = GlobalHotKey { [controller] in
-        log.notice("Shortcut pressed")
-        controller.toggle()
-    }
+    private lazy var hotKey = GlobalHotKey { [controller] in controller.toggle() }
+    private var terminationSignal: (any DispatchSourceSignal)?
 
     func applicationDidFinishLaunching(_: Notification) {
         controller.onStateChange = { [statusItem] state in
             log.notice("State: \(String(describing: state), privacy: .public)")
             statusItem.show(state)
         }
-        device.onChange = { [controller] in controller.refresh() }
+        audio.onChange = { [controller] in controller.hardwareChanged() }
+        audio.startObserving()
+        controller.start()
 
         let shortcut = Shortcut.toggleMute
         let status = hotKey.register(shortcut)
@@ -28,12 +29,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             ? "Shortcut: \(shortcut.label)"
             : "Shortcut \(shortcut.label) is not available (\(status))"
         log.notice("Shortcut registration: \(status)")
-        log.notice("Initial state: \(String(describing: self.controller.state), privacy: .public)")
+
+        quitCleanlyWhenKilled()
     }
 
-    /// Without the icon the user could not see that the microphone is muted.
     func applicationWillTerminate(_: Notification) {
-        controller.refresh()
-        if controller.state == .muted { controller.setMuted(false) }
+        controller.prepareToQuit()
+    }
+
+    /// Makes `killall Hushbar` reactivate the microphone, as Quit does.
+    private func quitCleanlyWhenKilled() {
+        signal(SIGTERM, SIG_IGN)
+        let source = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
+        source.setEventHandler { MainActor.assumeIsolated { NSApp.terminate(nil) } }
+        source.resume()
+        terminationSignal = source
     }
 }

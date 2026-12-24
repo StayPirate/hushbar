@@ -36,7 +36,7 @@ final class StatusItemController: NSObject {
     }
 
     private func openMenu() {
-        controller.refresh()
+        controller.hardwareChanged()
         let menu = NSMenu()
         menu.addItem(withTitle: controller.state.title, action: nil, keyEquivalent: "")
         menu.addItem(withTitle: shortcutStatus, action: nil, keyEquivalent: "")
