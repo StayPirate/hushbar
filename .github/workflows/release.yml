@@ -81,6 +81,8 @@ jobs:
           printf %s "$SIGNING_CERTIFICATE" | base64 -d > "$certificate"
           security import "$certificate" -k "$keychain" -P "$SIGNING_PASSWORD" -T /usr/bin/codesign
           security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
+          # On macOS 26, codesign finds the certificate only in the keychains of this list.
+          security list-keychains -d user -s "$keychain"
 
           ditto -x -k build/unsigned.zip build
           codesign --force --sign Hushbar --keychain "$keychain" build/Hushbar.app
