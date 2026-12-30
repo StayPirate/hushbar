@@ -1,7 +1,7 @@
 # The release workflow updates the version and the checksum.
 cask "hushbar" do
-  version "0.0.0"
-  sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+  version "0.1.2"
+  sha256 "818d791b4a4a51e7079012362d75751a4128a62fd96a5068a4b8033443ae7c70"
 
   url "https://github.com/StayPirate/hushbar/releases/download/v#{version}/Hushbar-#{version}.zip"
   name "Hushbar"
